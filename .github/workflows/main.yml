@@ -26,14 +26,23 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-
-      - name: Install Android build tools
+      - name: Prepare Buildozer Android SDK
         run: |
-          sdkmanager --install "build-tools;35.0.0" "platforms;android-35"
-          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
-          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
-          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          BUILD_SDK="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$BUILD_SDK"
+
+          sdkmanager --sdk_root="$BUILD_SDK" --licenses
+
+          sdkmanager --sdk_root="$BUILD_SDK" --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+          echo "ANDROIDSDK=$BUILD_SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$BUILD_SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$BUILD_SDK" >> "$GITHUB_ENV"
+
+          test -x "$BUILD_SDK/build-tools/35.0.0/aidl"
 
       - name: Install Python
         uses: actions/setup-python@v5
