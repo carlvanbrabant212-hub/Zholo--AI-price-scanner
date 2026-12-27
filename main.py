@@ -11,8 +11,6 @@ from kivy.utils import platform
 
 KV = """
 <ZholoScreen>:
-    orientation: "vertical"
-
     canvas.before:
         Color:
             rgba: (0.035, 0.055, 0.09, 1)
@@ -369,7 +367,8 @@ class ZholoScreen(FloatLayout):
 class ZholoApp(App):
 
     def build(self):
-        return Builder.load_string(KV)
+        Builder.load_string(KV)
+        return ZholoScreen()
 
     def on_start(self):
         Clock.schedule_once(lambda dt: self.request_camera(), 0.8)
