@@ -14,15 +14,6 @@ jobs:
     runs-on: ubuntu-22.04
 
     steps:
-    
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-
-      - name: Install Android build tools
-        run: |
-          sdkmanager --install "build-tools;35.0.0" "platforms;android-35"
-          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
-
       - name: Get project files
         uses: actions/checkout@v4
 
@@ -31,6 +22,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android build tools
+        run: |
+          sdkmanager --install "build-tools;35.0.0" "platforms;android-35"
+          yes | sdkmanager --licenses
 
       - name: Install Python
         uses: actions/setup-python@v5
@@ -52,7 +51,7 @@ jobs:
           python -m pip install buildozer Cython==0.29.33
 
       - name: Build Zholo
-        run: yes | buildozer android debug
+        run: buildozer android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
