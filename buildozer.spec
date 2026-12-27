@@ -6,7 +6,7 @@ package.domain = ca.zholo
 source.dir = .
 source.include_exts = py,kv,png,jpg,atlas
 version = 0.1
-requirements = python3,kivy
+requirements = python3==3.13.11,hostpython3==3.13.11,kivy
 orientation = portrait
 fullscreen = 0
 android.permissions = CAMERA,INTERNET
