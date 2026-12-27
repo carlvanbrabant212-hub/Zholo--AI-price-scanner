@@ -1,5 +1,4 @@
 
-
 name: Build Zholo APK
 
 on:
@@ -32,37 +31,46 @@ jobs:
           set +o pipefail
 
           BUILD_SDK="$HOME/.buildozer/android/platform/android-sdk"
+          SYSTEM_SDK="$ANDROID_HOME"
+
           mkdir -p "$BUILD_SDK"
 
           SDKMANAGER_REAL="$(command -v sdkmanager)"
-
           echo "Using sdkmanager: $SDKMANAGER_REAL"
 
-          yes | "$SDKMANAGER_REAL" --sdk_root="$BUILD_SDK" --licenses
+          yes | "$SDKMANAGER_REAL" --sdk_root="$SYSTEM_SDK" --licenses
 
-          yes | "$SDKMANAGER_REAL" --sdk_root="$BUILD_SDK" --install \
+          yes | "$SDKMANAGER_REAL" --sdk_root="$SYSTEM_SDK" --install \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-          # Create the legacy sdkmanager path Buildozer expects
+          # Link the installed SDK into Buildozer's expected location
+          cp -as "$SYSTEM_SDK/." "$BUILD_SDK/" || true
+
+          # Create legacy sdkmanager path
           mkdir -p "$BUILD_SDK/tools/bin"
 
           cat > "$BUILD_SDK/tools/bin/sdkmanager" <<EOF
           #!/usr/bin/env bash
-          exec "$SDKMANAGER_REAL" "\$@"
+          exec "$SDKMANAGER_REAL" --sdk_root="$SYSTEM_SDK" "\$@"
           EOF
 
           chmod +x "$BUILD_SDK/tools/bin/sdkmanager"
+
+          echo "$SYSTEM_SDK/cmdline-tools/22.0/bin" >> "$GITHUB_PATH"
+          echo "$SYSTEM_SDK/platform-tools" >> "$GITHUB_PATH"
+          echo "$BUILD_SDK/tools/bin" >> "$GITHUB_PATH"
 
           echo "ANDROIDSDK=$BUILD_SDK" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$BUILD_SDK" >> "$GITHUB_ENV"
           echo "ANDROID_HOME=$BUILD_SDK" >> "$GITHUB_ENV"
 
           test -x "$BUILD_SDK/tools/bin/sdkmanager"
-          test -x "$BUILD_SDK/build-tools/35.0.0/aidl"
+          test -x "$SYSTEM_SDK/build-tools/35.0.0/aidl"
+          test -x "$SYSTEM_SDK/platform-tools/adb"
 
-          echo "Buildozer SDK setup completed!"
+          echo "Android SDK setup completed!"
 
       - name: Install Python
         uses: actions/setup-python@v6
@@ -91,4 +99,3 @@ jobs:
         with:
           name: Zholo-APK
           path: bin/*.apk
-
