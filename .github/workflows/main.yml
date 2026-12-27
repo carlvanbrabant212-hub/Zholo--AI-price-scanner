@@ -1,4 +1,5 @@
 
+
 name: Build Zholo APK
 
 on:
@@ -28,21 +29,40 @@ jobs:
 
       - name: Prepare Buildozer Android SDK
         run: |
+          set +o pipefail
+
           BUILD_SDK="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$BUILD_SDK"
 
-          yes | sdkmanager --sdk_root="$BUILD_SDK" --licenses
+          SDKMANAGER_REAL="$(command -v sdkmanager)"
 
-          sdkmanager --sdk_root="$BUILD_SDK" --install \
+          echo "Using sdkmanager: $SDKMANAGER_REAL"
+
+          yes | "$SDKMANAGER_REAL" --sdk_root="$BUILD_SDK" --licenses
+
+          yes | "$SDKMANAGER_REAL" --sdk_root="$BUILD_SDK" --install \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
+
+          # Create the legacy sdkmanager path Buildozer expects
+          mkdir -p "$BUILD_SDK/tools/bin"
+
+          cat > "$BUILD_SDK/tools/bin/sdkmanager" <<EOF
+          #!/usr/bin/env bash
+          exec "$SDKMANAGER_REAL" "\$@"
+          EOF
+
+          chmod +x "$BUILD_SDK/tools/bin/sdkmanager"
 
           echo "ANDROIDSDK=$BUILD_SDK" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$BUILD_SDK" >> "$GITHUB_ENV"
           echo "ANDROID_HOME=$BUILD_SDK" >> "$GITHUB_ENV"
 
+          test -x "$BUILD_SDK/tools/bin/sdkmanager"
           test -x "$BUILD_SDK/build-tools/35.0.0/aidl"
+
+          echo "Buildozer SDK setup completed!"
 
       - name: Install Python
         uses: actions/setup-python@v6
@@ -71,3 +91,4 @@ jobs:
         with:
           name: Zholo-APK
           path: bin/*.apk
+
