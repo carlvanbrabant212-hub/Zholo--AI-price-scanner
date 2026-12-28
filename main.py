@@ -1,6 +1,14 @@
+```python
 from kivy.app import App
 from kivy.lang import Builder
 from kivy.uix.floatlayout import FloatLayout
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.button import Button
+from kivy.uix.label import Label
+from kivy.uix.camera import Camera
+from kivy.uix.textinput import TextInput
+from kivy.uix.scrollview import ScrollView
+from kivy.uix.widget import Widget
 from kivy.properties import StringProperty, BooleanProperty
 from kivy.animation import Animation
 from kivy.metrics import dp
@@ -194,6 +202,7 @@ KV = """
     # DRAWER BACKGROUND
     Button:
         id: scrim
+        size_hint: (1, 1)
         opacity: 1 if root.drawer_open else 0
         disabled: not root.drawer_open
         background_color: 0, 0, 0, 0.65 if root.drawer_open else 0
@@ -259,6 +268,9 @@ KV = """
             on_release: root.close_drawer()
 
 
+"""
+
+
 class ZholoScreen(FloatLayout):
     message = StringProperty(
         "Camera ready when you are."
@@ -308,7 +320,9 @@ class ZholoScreen(FloatLayout):
                 self.permission_callback
             )
         else:
-            self.message = "Camera permissions are managed by your device."
+            self.message = (
+                "Camera permissions are managed by your device."
+            )
 
     def permission_callback(self, permissions, grants):
         if grants and all(grants):
@@ -345,14 +359,16 @@ class ZholoScreen(FloatLayout):
 
             if profit > 0:
                 self.result = (
-                    "Potential profit: $%.2f\\n"
+                    "Potential profit: $%.2f\n"
                     "This could be a good deal!"
                 ) % profit
+
             elif profit < 0:
                 self.result = (
-                    "Potential loss: $%.2f\\n"
+                    "Potential loss: $%.2f\n"
                     "You would lose money."
                 ) % abs(profit)
+
             else:
                 self.result = "You would break even."
 
@@ -384,3 +400,4 @@ class ZholoApp(App):
 
 if __name__ == "__main__":
     ZholoApp().run()
+```
